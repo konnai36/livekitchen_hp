@@ -184,6 +184,126 @@ function setupNavigation() {
   window.matchMedia('(min-width:701px)').addEventListener('change', close);
 }
 
+function setupNavigationScrolling() {
+  const nav = document.querySelector('.site-nav');
+  if (!nav) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const accelerationShare = 0.18;
+  let animationFrame = 0;
+  let activeToken = 0;
+
+  function cancelMotion() {
+    activeToken += 1;
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  }
+
+  function sectionHeading(target) {
+    if (target.matches('h1, h2, h3')) return target;
+    return target.querySelector('h1, h2, h3') || target;
+  }
+
+  function destinationFor(target) {
+    const heading = sectionHeading(target);
+    const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height || 0;
+    const breathingRoom = 20;
+    const top = window.scrollY + heading.getBoundingClientRect().top - headerHeight - breathingRoom;
+    const maxTop = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.min(maxTop, Math.max(0, top));
+  }
+
+  function durationFor(destination) {
+    const maxTop = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const distanceRatio = Math.min(1, Math.abs(destination - window.scrollY) / maxTop);
+    return Math.min(900, Math.max(350, 350 + distanceRatio * 550));
+  }
+
+  // A short ease-in answers the tap quickly; a longer cubic ease-out settles quietly.
+  function easedProgress(progress) {
+    const split = accelerationShare;
+    const distanceSplit = 3 * split / (2 + split);
+    if (progress < split) {
+      const phase = progress / split;
+      return distanceSplit * phase * phase;
+    }
+    const phase = (progress - split) / (1 - split);
+    return distanceSplit + (1 - distanceSplit) * (1 - Math.pow(1 - phase, 3));
+  }
+
+  function moveTo(target, {updateHistory = false, focusTarget = false} = {}) {
+    if (!target?.isConnected) return;
+    cancelMotion();
+    const token = activeToken;
+    const heading = sectionHeading(target);
+    if (focusTarget && heading instanceof HTMLElement) {
+      if (!heading.hasAttribute('tabindex')) {
+        heading.setAttribute('tabindex', '-1');
+        heading.addEventListener('blur', () => heading.removeAttribute('tabindex'), {once:true});
+      }
+      heading.focus({preventScroll:true});
+    }
+
+    if (updateHistory && location.hash !== `#${target.id}`) {
+      history.pushState({navigationScroll:true}, '', `#${encodeURIComponent(target.id)}`);
+    }
+
+    const start = window.scrollY;
+    const destination = destinationFor(target);
+    const distance = destination - start;
+    if (reducedMotion.matches || Math.abs(distance) < 1) {
+      window.scrollTo(0, destination);
+      return;
+    }
+
+    const duration = durationFor(destination);
+    const startedAt = performance.now();
+    const frame = now => {
+      if (token !== activeToken) return;
+      const progress = Math.min(1, (now - startedAt) / duration);
+      window.scrollTo(0, start + distance * easedProgress(progress));
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(frame);
+      } else {
+        // End on the computed position; do not run a second alignment/scroll pass.
+        animationFrame = 0;
+      }
+    };
+    animationFrame = requestAnimationFrame(frame);
+  }
+
+  function targetFromHash(hash) {
+    if (!hash || hash === '#') return null;
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch { id = hash.slice(1); }
+    return document.getElementById(id);
+  }
+
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || !nav.contains(link) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !url.hash) return;
+    const target = targetFromHash(url.hash);
+    if (!target) return;
+    event.preventDefault();
+    moveTo(target, {updateHistory:true, focusTarget:event.detail === 0});
+  });
+
+  // Back/forward keeps the real URL hash and uses the same controlled movement.
+  window.addEventListener('popstate', () => {
+    const target = targetFromHash(location.hash);
+    if (target) moveTo(target);
+  });
+
+  // Stop immediately when the visitor takes control. Do not prevent their input.
+  window.addEventListener('wheel', cancelMotion, {passive:true});
+  window.addEventListener('touchstart', cancelMotion, {passive:true});
+  window.addEventListener('keydown', event => {
+    if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) cancelMotion();
+  });
+}
+
 function setupGallery() {
   const dialog = document.querySelector('.photo-dialog');
   const buttons = [...document.querySelectorAll('[data-photo]')];
@@ -240,5 +360,6 @@ function setupGallery() {
 
 
 setupNavigation();
+setupNavigationScrolling();
 setupGallery();
 setupAnalytics();
