@@ -160,15 +160,21 @@ function setupNavigation() {
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.site-nav');
   if (!toggle || !nav) return;
+  const language = document.documentElement.lang;
+  const menuLabels = language.startsWith('en')
+    ? {open:'Open menu', close:'Close menu'}
+    : language.startsWith('zh')
+      ? {open:'打开菜单', close:'关闭菜单'}
+      : {open:'メニューを開く', close:'メニューを閉じる'};
   const close = () => {
     nav.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'メニューを開く');
+    toggle.setAttribute('aria-label', menuLabels.open);
   };
   toggle.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+    toggle.setAttribute('aria-label', open ? menuLabels.close : menuLabels.open);
   });
   nav.querySelectorAll('a').forEach(link => link.addEventListener('click', close));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
