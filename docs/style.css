@@ -190,11 +190,9 @@ h2 { font-size: clamp(2rem, 3.5vw, 3.45rem); line-height: 1.45; letter-spacing: 
 .contact-primary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 5rem); margin: clamp(2.5rem, 5vw, 4rem) 0 0; }
 .contact-option { min-width: 0; padding-top: 1.35rem; border-top: 1px solid rgba(210, 181, 116, 0.68); }
 .contact-option-label { color: var(--color-accent); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
-.contact-phone-number { display: inline-block; margin-top: 0.75rem; color: var(--color-text); font-family: var(--font-serif); font-size: clamp(2rem, 3.3vw, 2.8rem); line-height: 1.35; letter-spacing: 0.025em; white-space: nowrap; }
-.contact-phone-number:hover { color: var(--color-accent); }
 .contact-option-note, .contact-availability { margin-top: 0.65rem; color: var(--color-muted); font-size: 12px; line-height: 1.9; }
-.contact-main-cta { display: flex; justify-content: space-between; width: 100%; min-height: 56px; margin-top: 0.75rem; padding-inline: 1rem; text-align: left; }
-.contact-main-cta span { flex: 0 0 auto; margin-left: 1rem; }
+.contact-phone-cta, .contact-main-cta { display: flex; justify-content: space-between; width: 100%; min-height: 56px; margin-top: 0.75rem; padding-inline: 1rem; text-align: left; }
+.contact-phone-cta span, .contact-main-cta span { flex: 0 0 auto; margin-left: 1rem; }
 .contact-secondary { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.1rem; border-top: 1px solid rgba(210, 181, 116, 0.32); }
 .contact-secondary-label { margin-bottom: 0.85rem; color: var(--color-faint); font-size: 10px; letter-spacing: 0.12em; text-align: center; }
 .contact-secondary-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1.4rem 2rem; color: var(--color-muted); font-size: 11px; }
@@ -350,9 +348,8 @@ h2 { font-size: clamp(2rem, 3.5vw, 3.45rem); line-height: 1.45; letter-spacing: 
   .contact { padding-inline: 1rem; }
   .contact-primary-actions { grid-template-columns: 1fr; gap: 1.7rem; margin-top: 2.25rem; }
   .contact-option { padding-top: 1.1rem; }
-  .contact-phone-number { font-size: clamp(2rem, 8vw, 2.5rem); }
   .contact-option-note, .contact-availability { font-size: 12px; }
-  .contact-main-cta { min-height: 56px; }
+  .contact-phone-cta, .contact-main-cta { min-height: 56px; }
   .contact-secondary { margin-top: 2.4rem; }
   .contact-secondary-links { gap: 1rem 1.4rem; }
   .footer-main { grid-template-columns: 1fr; gap: 1.3rem; }
