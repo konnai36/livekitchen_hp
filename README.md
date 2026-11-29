@@ -1,10 +1,12 @@
 ## GitHub Pages（静的公開）
 
-A版は `docs/` の静的ファイルから公開します。想定URLは `https://konnai36.github.io/livekitchen_hp/` です。GitHub Actionsが `main` の `docs/` またはPages Workflowの変更を検知してデプロイします。
+A版は `docs/` の静的ファイルから公開します: https://konnai36.github.io/livekitchen_hp/ 。B案は `/b/`、英語は `/b/en/`、簡体字中国語は `/b/zh/` です。Aのルートページは今回の変更で書き換えず、Bを独立したレビュー版として追加します。
 
-この公開版に問い合わせフォーム、Node.jsサーバー、問い合わせAPI、顧客データ保存は含めません。連絡導線はメール（`mailto:`）と電話（`tel:`）です。GitHub PagesはリポジトリがPrivateでもWebサイト自体は公開されます。PrivateリポジトリでPagesを利用するにはGitHub Pro等の対象プランが必要です。
+B案は2026/11/27に追加されたケータリング写真4枚を中心に構成しています。問い合わせフォーム、Node.jsサーバー、問い合わせAPI、顧客データ保存は含みません。メール（`mailto:`）と電話（`tel:`）を連絡手段にします。レビュー用として `noindex` を設定し、GitHub PagesではGA4を無効にしています。
 
-現在のA版を基準として保持し、次の修正はB版として別URLに用意します。B版ができたら、ユーザーをA/Bへ割り振る入口と、実験専用の計測方法を追加します。
+GitHub Pagesのデプロイは `.github/workflows/pages.yml` が `docs/` の変更を公開します。PagesのWebサイトはリポジトリがPrivateでも公開されます。PrivateリポジトリでPagesを使うにはGitHub Pro等の対象プランが必要です。
+
+Cloudflare Pagesへの本番接続と、本番利用者をA/Bへ割り当てる実験機能は未設定です。Bを本番に出す場合はCloudflare Pages向けにURLパスと計測設定を切り替え、A/Bの割り当て・効果計測を別途設定してください。
 
 # Livekitchen — 出張シェフ・ケータリング
 
