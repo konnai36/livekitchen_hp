@@ -186,6 +186,22 @@ h2 { font-size: clamp(2rem, 3.5vw, 3.45rem); line-height: 1.45; letter-spacing: 
 .email-cta { display: inline; }
 .contact-social { display: inline-flex; align-items: center; gap: 1rem; }
 .contact-social .social-link { display: inline-flex; align-items: center; gap: 0.35rem; }
+.contact .section-title .contact-intro { max-width: 660px; line-height: 2; }
+.contact-primary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 5rem); margin: clamp(2.5rem, 5vw, 4rem) 0 0; }
+.contact-option { min-width: 0; padding-top: 1.35rem; border-top: 1px solid rgba(210, 181, 116, 0.68); }
+.contact-option-label { color: var(--color-accent); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
+.contact-phone-number { display: inline-block; margin-top: 0.75rem; color: var(--color-text); font-family: var(--font-serif); font-size: clamp(2rem, 3.3vw, 2.8rem); line-height: 1.35; letter-spacing: 0.025em; white-space: nowrap; }
+.contact-phone-number:hover { color: var(--color-accent); }
+.contact-option-note, .contact-availability { margin-top: 0.65rem; color: var(--color-muted); font-size: 12px; line-height: 1.9; }
+.contact-main-cta { display: flex; justify-content: space-between; width: 100%; min-height: 56px; margin-top: 0.75rem; padding-inline: 1rem; text-align: left; }
+.contact-main-cta span { flex: 0 0 auto; margin-left: 1rem; }
+.contact-secondary { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.1rem; border-top: 1px solid rgba(210, 181, 116, 0.32); }
+.contact-secondary-label { margin-bottom: 0.85rem; color: var(--color-faint); font-size: 10px; letter-spacing: 0.12em; text-align: center; }
+.contact-secondary-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1.4rem 2rem; color: var(--color-muted); font-size: 11px; }
+.contact-secondary-links > a, .contact-secondary-links .social-link { display: inline-flex; align-items: center; gap: 0.4rem; }
+.contact-secondary-links .email-cta { color: var(--color-muted); }
+.contact-method-name { color: var(--color-faint); font-size: 9px; letter-spacing: 0.1em; }
+.contact-secondary-links a:hover { color: var(--color-text); }
 
 .site-footer { padding: 3rem clamp(1.4rem, 4vw, 4rem) calc(1.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-line); }
 .footer-main { display: grid; grid-template-columns: 1fr auto auto; gap: 2rem; align-items: start; }
@@ -332,7 +348,13 @@ h2 { font-size: clamp(2rem, 3.5vw, 3.45rem); line-height: 1.45; letter-spacing: 
   .photo-tile:first-child, .photo-tile:nth-child(6) { grid-column: auto; grid-row: auto; }
   .faq-list summary { min-height: 68px; font-size: 13px; }
   .contact { padding-inline: 1rem; }
-  .contact-alternatives { gap: 1rem 1.35rem; margin-bottom: 2.3rem; }
+  .contact-primary-actions { grid-template-columns: 1fr; gap: 1.7rem; margin-top: 2.25rem; }
+  .contact-option { padding-top: 1.1rem; }
+  .contact-phone-number { font-size: clamp(2rem, 8vw, 2.5rem); }
+  .contact-option-note, .contact-availability { font-size: 12px; }
+  .contact-main-cta { min-height: 56px; }
+  .contact-secondary { margin-top: 2.4rem; }
+  .contact-secondary-links { gap: 1rem 1.4rem; }
   .footer-main { grid-template-columns: 1fr; gap: 1.3rem; }
   .mobile-contact { position: fixed; z-index: 35; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.7rem calc(0.45rem + env(safe-area-inset-bottom)); background: rgba(24, 32, 27, 0.97); border-top: 1px solid var(--color-line); }
   .mobile-contact > a:first-child { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 46px; background: #315642; font-size: 12px; }
