@@ -1,1 +1,6 @@
 .language-switch{display:flex;align-items:center;gap:8px;margin-left:12px;white-space:nowrap;font-size:10px;letter-spacing:.08em}.language-switch a{padding:5px 2px;color:var(--color-muted);border-bottom:1px solid transparent}.language-switch a[aria-current=page]{color:var(--color-text);border-color:var(--color-accent)}@media(max-width:700px){.language-switch{gap:5px;margin-left:auto;font-size:9px}}
+
+/* Show the selected dishes as photographs in the B preview. */
+.selected-grid figcaption {
+  display: none;
+}
