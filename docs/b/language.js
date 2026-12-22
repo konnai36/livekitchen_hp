@@ -15,7 +15,8 @@
   if (currentPath === root) {
     const preference = readPreference();
     if (preference === 'en' || preference === 'zh') {
-      window.location.replace(`${root}${preference}/`);
+      document.documentElement.dataset.languageRedirect = "true";
+      window.location.replace(`${root}${preference}/${location.search}${location.hash}`);
       return;
     }
   }

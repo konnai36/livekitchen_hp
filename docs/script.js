@@ -5,7 +5,9 @@ function setupAnalytics() {
   const preview = document.querySelector('meta[name="analytics-preview"]')?.content === 'true';
   const showConsent = document.querySelector('meta[name="analytics-consent-ui"]')?.content === 'true';
   const measurementId = document.querySelector('meta[name="ga4-measurement-id"]')?.content || '';
-  const allowedPage = ['/', '/pricing/'].includes(location.pathname);
+  const pagePath = path => path.replace(/^\/(en|zh)\//, '/');
+  const currentPage = pagePath(location.pathname);
+  const allowedPage = ['/', '/pricing/'].includes(currentPage);
   const allowedHost = location.hostname === 'livekitchen.tokyo';
   const canMeasure = enabled && !preview && !siteBase && allowedHost && allowedPage && /^G-[A-Z0-9]{4,}$/i.test(measurementId);
   const consentKey = preview ? 'lk_analytics_consent_preview' : 'lk_analytics_consent';
@@ -92,7 +94,7 @@ function setupAnalytics() {
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
     document.head.append(script);
     trackerReady = true;
-    const pageType = location.pathname === '/pricing/' ? 'pricing' : 'home';
+    const pageType = currentPage === '/pricing/' ? 'pricing' : 'home';
     event('page_view', {page_type:pageType});
     if (pageType === 'pricing') event('pricing_view', {page_type:'pricing'});
     observeSections();
@@ -121,12 +123,19 @@ function setupAnalytics() {
     else clearAnalyticsCookies();
   }
 
-  if (showConsent) {
+  if (showConsent && canMeasure) {
     const banner = document.createElement('aside');
     banner.className = 'analytics-consent-banner';
-    banner.setAttribute('aria-label', 'アクセス解析の設定');
+    const copy = {
+      ja: ['アクセス解析の設定', 'サイト改善のため、同意いただいた場合にGoogle Analyticsを使用します。', '詳細', '許可する', '許可しない'],
+      en: ['Analytics preferences', 'With your permission, we use Google Analytics to improve this site.', 'Details (Japanese)', 'Allow', 'Decline'],
+      zh: ['访问分析设置', '经您同意，我们会使用 Google Analytics 分析访问情况，以改进网站。', '详情（日文）', '允许', '拒绝']
+    };
+    const [label, message, details, allow, decline] = copy[document.documentElement.lang.split('-')[0]] || copy.ja;
+    banner.setAttribute('aria-label', label);
     banner.hidden = Boolean(preference);
-    banner.innerHTML = '<p class="analytics-consent-copy">サイト改善のためGoogle Analyticsを使用しています。閲覧状況を分析して、ページやサービスの改善に役立てます。<a href="' + (siteBase || '') + '/privacy/">詳細</a></p><div class="analytics-consent-actions"><button type="button" data-analytics-consent="granted">許可する</button><button type="button" data-analytics-consent="denied">許可しない</button></div>';
+    banner.innerHTML = `<p class="analytics-consent-copy">${message} <a href="/privacy/">${details}</a></p>
+      <div class="analytics-consent-actions"><button type="button" data-analytics-consent="granted">${allow}</button><button type="button" data-analytics-consent="denied">${decline}</button></div>`;
     document.body.append(banner);
   }
   document.querySelectorAll('[data-analytics-consent]').forEach(button => button.addEventListener('click', () => setPreference(button.dataset.analyticsConsent)));
@@ -142,12 +151,12 @@ function setupAnalytics() {
       event('phone_click', {placement}); return;
     }
     let url; try { url = new URL(link.href, location.href); } catch { return; }
-    if (url.origin === location.origin && url.hash === '#contact') {
+    if (url.protocol === 'mailto:' || (url.origin === location.origin && url.hash === '#contact')) {
       const placement = link.closest('.mobile-contact') ? 'mobile_fixed' : link.closest('.header-cta') ? 'header' : link.closest('.hero-action') ? 'hero' : link.closest('.pricing-notes') ? 'pricing_page' : 'content';
       event('contact_click', {placement});
     }
     const appPath = siteBase && url.pathname.startsWith(`${siteBase}/`) ? url.pathname.slice(siteBase.length) : url.pathname;
-    if (url.origin === location.origin && location.pathname === (siteBase ? `${siteBase}/` : '/') && appPath === '/pricing/') {
+    if (url.origin === location.origin && currentPage === '/' && pagePath(appPath) === '/pricing/') {
       const placement = link.closest('.pricing-overview') ? 'pricing_overview' : link.closest('.site-footer') ? 'footer' : 'content';
       event('pricing_click', {placement});
     }
@@ -362,4 +371,4 @@ function setupGallery() {
 setupNavigation();
 setupNavigationScrolling();
 setupGallery();
-setupAnalytics();
+if (!document.documentElement.dataset.languageRedirect) setupAnalytics();

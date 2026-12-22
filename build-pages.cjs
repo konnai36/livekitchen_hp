@@ -6,43 +6,64 @@ const out = 'dist';
 if (fs.existsSync(out) && fs.readdirSync(out).length) throw Error('Build in a clean checkout');
 fs.mkdirSync(out, {recursive:true});
 fs.cpSync('docs/assets', 'dist/assets', {recursive:true});
-const pages = ['index.html','pricing/index.html','privacy/index.html','b/index.html','b/en/index.html','b/zh/index.html','b/pricing/index.html','b/en/pricing/index.html','b/zh/pricing/index.html'];
-for (const file of [...pages,'style.css','script.js','b/style.css','b/language.css','b/language.js']) {
-  let data = fs.readFileSync('docs/'+file,'utf8')
-    .replaceAll('https://konnai36.github.io/livekitchen_hp','https://livekitchen.tokyo')
+const pages = [];
+const locales = {ja:'', en:'en/', 'zh-Hans':'zh/'};
+const origin = 'https://livekitchen.tokyo';
+const measurementId = fs.readFileSync('docs/index.html','utf8')
+  .match(/name="ga4-measurement-id" content="(G-[A-Z0-9]+)"/)[1];
+
+function read(file) {
+  return fs.readFileSync('docs/'+file,'utf8')
+    .replaceAll('https://konnai36.github.io/livekitchen_hp',origin)
     .replaceAll('/livekitchen_hp','');
-  if (file.endsWith('.html')) {
-    const index = production && !file.startsWith('b/');
-    data = data.replace(/<meta name="(?:site-base|robots)"[^>]*>/gi,'')
-      .replace('<head>','<head><meta name="site-base" content=""><meta name="robots" content="'+(index?'index,follow':'noindex,nofollow')+'">');
-    if (!index) data = data.replace(/name="(ga4-enabled|analytics-consent-ui)" content="true"/g,'name="$1" content="false"');
-    if (/<form\b|(?:href|src)="\/cm(?:\/|")/i.test(data)) throw Error('Dynamic dependency in '+file);
-  }
-  fs.mkdirSync(path.dirname(out+'/'+file),{recursive:true});
-  fs.writeFileSync(out+'/'+file,data);
 }
-// Review the multilingual edition on the preview branch only.
-// Keep the original /b/ paths usable and leave main unchanged until approval.
-if (process.env.CF_PAGES_BRANCH === 'preview') {
-  for (const file of ['b/pricing/index.html', 'b/en/pricing/index.html']) {
-    const dest = path.join(out, file);
-    const html = fs.readFileSync(dest, 'utf8').replace('href="/b/zh/" hreflang="zh-Hans"', 'href="/b/zh/pricing/" hreflang="zh-Hans"');
-    fs.writeFileSync(dest, html);
+function write(file, data) {
+  const dest = path.join(out, file);
+  fs.mkdirSync(path.dirname(dest), {recursive:true});
+  fs.writeFileSync(dest, data);
+}
+function page(file, html, indexable) {
+  const robots = indexable ? 'index,follow' : 'noindex,nofollow';
+  html = html.replace(/<meta name="(?:site-base|robots)"[^>]*>/gi,'')
+    .replace('<head>', '<head><meta name="site-base" content=""><meta name="robots" content="'+robots+'">')
+    .replace(/src="\/script.js[^"]*"/g, 'src="/script.js?v=i18n-2" defer');
+  if (/<form\b|(?:href|src)="\/cm(?:\/|")/i.test(html)) throw Error('Dynamic dependency in '+file);
+  write(file, html);
+  pages.push(file);
+}
+write('script.js',read('script.js'));
+page('privacy/index.html',read('privacy/index.html'),production);
+
+// Both environments publish the same edition. Keep old /b/ links unindexed.
+for (const prefix of ['', 'b/']) {
+  const live = production && !prefix;
+  const base = '/'+prefix;
+  const normalize = data => data.replaceAll('/b/', base);
+  for (const asset of ['language.js','language.css','style.css']) {
+    write(prefix+asset, normalize(read('b/'+asset)));
   }
-  const edition = pages.filter(file => file.startsWith('b/'));
-  for (const file of [...edition, 'b/language.js', 'b/language.css', 'b/style.css']) {
-    const target = file.slice(2);
-    const data = fs.readFileSync(path.join(out, file), 'utf8')
-      .replaceAll('/b/', '/');
-    fs.mkdirSync(path.dirname(path.join(out, target)), {recursive:true});
-    fs.writeFileSync(path.join(out, target), data);
-    if (file.endsWith('.html') && !pages.includes(target)) pages.push(target);
-  }
-  for (const lang of ['', 'en/', 'zh/']) {
-    const html = fs.readFileSync(path.join(out, lang, 'index.html'), 'utf8');
-    if (!html.includes('class="language-switch"') ||
-        !['/', '/en/', '/zh/'].every(url => html.includes('href="'+url+'"'))) {
-      throw Error('Missing language switch on /'+lang);
+  for (const locale of Object.values(locales)) {
+    for (const section of ['', 'pricing/']) {
+      const route = locale+section;
+      const file = route+'index.html';
+      const alternates = Object.entries({...locales,'x-default':''}).map(([lang, dir]) =>
+        '<link rel="alternate" hreflang="'+lang+'" href="'+origin+'/'+dir+section+'">').join('');
+      const tags = '<link rel="canonical" href="'+origin+'/'+route+'">'+alternates+
+        '<link rel="stylesheet" href="'+base+'language.css">'+
+        '<script src="'+base+'language.js?v=2" defer></script>'+
+        '<meta name="ga4-enabled" content="'+live+'"><meta name="analytics-consent-ui" content="'+live+'">'+
+        '<meta name="analytics-preview" content="'+(!live)+'"><meta name="ga4-measurement-id" content="'+(live?measurementId:'')+'">';
+      let html = normalize(read('b/'+file)
+        .replace(/<link rel="(?:canonical|alternate)"[^>]*>/g,'')
+        .replace(/<link rel="stylesheet" href="\/b\/language.css[^"]*">/g,'')
+        .replace(/<script src="\/b\/language.js[^"]*"[^>]*><\/script>/g,'')
+        .replace('href="/style.css?', 'href="/b/style.css?'));
+      if (section) html = html.replace('href="'+base+'zh/" hreflang="zh-Hans"', 'href="'+base+'zh/pricing/" hreflang="zh-Hans"');
+      const menu = html.match(/class="language-switch"[^>]*>(.*?)<\/div>/s)?.[1];
+      if (!menu || !Object.values(locales).every(dir => menu.includes('href="'+base+dir+section+'"'))) {
+        throw Error('Missing language switch on '+base+route);
+      }
+      page(prefix+file, html.replace('</head>',tags+'</head>'),live);
     }
   }
 }
