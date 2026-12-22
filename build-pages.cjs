@@ -9,6 +9,8 @@ fs.cpSync('docs/assets', 'dist/assets', {recursive:true});
 const pages = [];
 const locales = {ja:'', en:'en/', 'zh-Hans':'zh/'};
 const origin = 'https://livekitchen.tokyo';
+const script = read('script.js');
+const scriptName = 'script-' + require('node:crypto').createHash('sha256').update(script).digest('hex').slice(0,16) + '.js';
 const measurementId = fs.readFileSync('docs/index.html','utf8')
   .match(/name="ga4-measurement-id" content="(G-[A-Z0-9]+)"/)[1];
 
@@ -26,12 +28,13 @@ function page(file, html, indexable) {
   const robots = indexable ? 'index,follow' : 'noindex,nofollow';
   html = html.replace(/<meta name="(?:site-base|robots)"[^>]*>/gi,'')
     .replace('<head>', '<head><meta name="site-base" content=""><meta name="robots" content="'+robots+'">')
-    .replace(/src="\/script.js[^"]*"/g, 'src="/script.js?v=i18n-2" defer');
+    .replace(/src="\/script.js[^"]*"/g, 'src="/'+scriptName+'" defer');
   if (/<form\b|(?:href|src)="\/cm(?:\/|")/i.test(html)) throw Error('Dynamic dependency in '+file);
   write(file, html);
   pages.push(file);
 }
-write('script.js',read('script.js'));
+write(scriptName,script);
+write('script.js',script);
 page('privacy/index.html',read('privacy/index.html'),production);
 
 // Both environments publish the same edition. Keep old /b/ links unindexed.
