@@ -21,6 +21,26 @@ for (const file of [...pages,'style.css','script.js','b/style.css','b/language.c
   fs.mkdirSync(path.dirname(out+'/'+file),{recursive:true});
   fs.writeFileSync(out+'/'+file,data);
 }
+// Review the multilingual edition on the preview branch only.
+// Keep the original /b/ paths usable and leave main unchanged until approval.
+if (process.env.CF_PAGES_BRANCH === 'preview') {
+  const edition = pages.filter(file => file.startsWith('b/'));
+  for (const file of [...edition, 'b/language.js', 'b/language.css', 'b/style.css']) {
+    const target = file.slice(2);
+    const data = fs.readFileSync(path.join(out, file), 'utf8')
+      .replaceAll('/b/', '/');
+    fs.mkdirSync(path.dirname(path.join(out, target)), {recursive:true});
+    fs.writeFileSync(path.join(out, target), data);
+    if (file.endsWith('.html') && !pages.includes(target)) pages.push(target);
+  }
+  for (const lang of ['', 'en/', 'zh/']) {
+    const html = fs.readFileSync(path.join(out, lang, 'index.html'), 'utf8');
+    if (!html.includes('class="language-switch"') ||
+        !['/', '/en/', '/zh/'].every(url => html.includes('href="'+url+'"'))) {
+      throw Error('Missing language switch on /'+lang);
+    }
+  }
+}
 fs.writeFileSync('dist/404.html','<!doctype html><html lang="ja"><meta charset="utf-8"><title>404 | LiveKitchen</title><h1>ページが見つかりません</h1><a href="/">トップに戻る</a></html>');
 fs.writeFileSync('dist/_headers',(production?'/b/*':'/*')+'\n  X-Robots-Tag: noindex, nofollow\n');
 for (const file of pages) {
