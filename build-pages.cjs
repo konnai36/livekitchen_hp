@@ -6,7 +6,7 @@ const out = 'dist';
 if (fs.existsSync(out) && fs.readdirSync(out).length) throw Error('Build in a clean checkout');
 fs.mkdirSync(out, {recursive:true});
 fs.cpSync('docs/assets', 'dist/assets', {recursive:true});
-const pages = ['index.html','pricing/index.html','privacy/index.html','b/index.html','b/en/index.html','b/zh/index.html','b/pricing/index.html','b/en/pricing/index.html'];
+const pages = ['index.html','pricing/index.html','privacy/index.html','b/index.html','b/en/index.html','b/zh/index.html','b/pricing/index.html','b/en/pricing/index.html','b/zh/pricing/index.html'];
 for (const file of [...pages,'style.css','script.js','b/style.css','b/language.css','b/language.js']) {
   let data = fs.readFileSync('docs/'+file,'utf8')
     .replaceAll('https://konnai36.github.io/livekitchen_hp','https://livekitchen.tokyo')
@@ -24,6 +24,11 @@ for (const file of [...pages,'style.css','script.js','b/style.css','b/language.c
 // Review the multilingual edition on the preview branch only.
 // Keep the original /b/ paths usable and leave main unchanged until approval.
 if (process.env.CF_PAGES_BRANCH === 'preview') {
+  for (const file of ['b/pricing/index.html', 'b/en/pricing/index.html']) {
+    const dest = path.join(out, file);
+    const html = fs.readFileSync(dest, 'utf8').replace('href="/b/zh/" hreflang="zh-Hans"', 'href="/b/zh/pricing/" hreflang="zh-Hans"');
+    fs.writeFileSync(dest, html);
+  }
   const edition = pages.filter(file => file.startsWith('b/'));
   for (const file of [...edition, 'b/language.js', 'b/language.css', 'b/style.css']) {
     const target = file.slice(2);
