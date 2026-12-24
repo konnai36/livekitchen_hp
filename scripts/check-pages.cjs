@@ -25,9 +25,12 @@ for (const prefix of ['', 'b/']) {
     assert.ok(html.includes('href="/'+prefix+dir+section+'"'));
    }
    for (const price of expected) assert.ok(html.includes(price),route+' '+price);
-   assert.ok(html.includes('mailto:livekitchen.co@gmail.com?subject='));
+   if (!section) assert.ok(html.includes('mailto:livekitchen.co@gmail.com?subject='),'Missing direct no-script email fallback: '+route);
    assert.ok(!/<form\b|\/api\/inquiries|href="\/cm\//.test(html));
    assert.equal((html.match(/class="text-link plan-enquiry"/g)||[]).length,section?3:0);
+   if (section) for (const course of ['regular','premium','luxury']) {
+     assert.ok(html.includes('class="text-link plan-enquiry" href="/'+prefix+locale+'?course='+course+'#contact"'));
+   }
    const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
    assert.equal(new Set(ids).size,ids.length,'Duplicate IDs in '+route);
    for(const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id),route+' #'+id);
@@ -35,6 +38,15 @@ for (const prefix of ['', 'b/']) {
     assert.ok(html.includes('class="hero-proof"'));
     assert.ok(html.includes('id="booking-flow"'));
     assert.equal((html.match(/class="text-link service-enquiry"/g)||[]).length,2);
+    for (const service of ['private-chef','catering']) {
+      assert.ok(html.includes('class="text-link service-enquiry" href="/'+prefix+locale+'?service='+service+'#contact"'));
+    }
+    assert.ok(html.includes('data-enquiry-composer hidden'),'Composer must stay hidden if scripting fails');
+    assert.equal((html.match(/data-enquiry-field="/g)||[]).length,7);
+    assert.ok(html.includes('data-enquiry-preview readonly'));
+    assert.ok(html.includes('data-enquiry-open'));
+    assert.ok(html.includes('data-enquiry-copy'));
+    assert.match(html,/src="[^"]*enquiry-[0-9a-f]{16}\.js" defer/);
     assert.ok(html.includes('gallery-04.webp'));
     for(let i=1;i<=4;i++) assert.ok(html.includes('catering-latest-0'+i+'-thumb.webp'));
    }

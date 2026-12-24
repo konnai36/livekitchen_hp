@@ -18,7 +18,7 @@ function setupAnalytics() {
   };
   const schemas = {
     page_view: ['page_type'], section_view: ['section'], pricing_view: ['page_type'], pricing_click: ['placement'],
-    contact_click: ['placement'],
+    contact_click: ['placement'], email_click: ['placement'], enquiry_copy: ['placement'],
     phone_click: ['placement'], instagram_click: ['placement'], x_click: ['placement']
   };
   let preference = '';

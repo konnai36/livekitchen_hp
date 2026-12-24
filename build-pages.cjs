@@ -44,7 +44,7 @@ for (const prefix of ['', 'b/']) {
   const base = '/'+prefix;
   const normalize = data => data.replaceAll('/b/', base);
   const assetNames = {};
-  for (const asset of ['language.js','language.css','style.css']) {
+  for (const asset of ['language.js','language.css','style.css','enquiry.js']) {
     const data = normalize(read('b/'+asset));
     const filename = asset.replace(/\.(js|css)$/, '-'+hash(data)+'.$1');
     assetNames[asset] = filename;
@@ -75,6 +75,7 @@ for (const prefix of ['', 'b/']) {
         .replace(/<link rel="stylesheet" href="[^"]*style\.css[^"]*">/g,
           '<link rel="stylesheet" href="'+base+assetNames['style.css']+'">');
       if (!section) {
+        html = html.replace(/<script src="[^"]*enquiry\.js[^"]*"[^>]*><\/script>/g, '<script src="'+base+assetNames['enquiry.js']+'" defer></script>');
         const organization = {
           '@context':'https://schema.org',
           '@type':'Organization',name:'LiveKitchen',legalName:'ライブキッチン合同会社',
