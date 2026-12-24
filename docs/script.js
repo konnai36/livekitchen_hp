@@ -120,7 +120,10 @@ function setupAnalytics() {
     const banner = document.querySelector('.analytics-consent-banner');
     if (banner) banner.hidden = true;
     if (next === 'granted') loadAnalytics();
-    else clearAnalyticsCookies();
+    else {
+      if (trackerReady && typeof window.gtag === 'function') window.gtag('consent', 'update', {analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
+      clearAnalyticsCookies();
+    }
   }
 
   if (showConsent && canMeasure) {
@@ -152,8 +155,9 @@ function setupAnalytics() {
     }
     let url; try { url = new URL(link.href, location.href); } catch { return; }
     if (url.protocol === 'mailto:' || (url.origin === location.origin && url.hash === '#contact')) {
-      const placement = link.closest('.mobile-contact') ? 'mobile_fixed' : link.closest('.header-cta') ? 'header' : link.closest('.hero-action') ? 'hero' : link.closest('.pricing-notes') ? 'pricing_page' : 'content';
+      const placement = link.closest('.mobile-contact') ? 'mobile_fixed' : link.closest('.header-cta') ? 'header' : link.closest('.hero-action') ? 'hero' : link.closest('.pricing-notes, .pricing-card') ? 'pricing_page' : link.closest('.contact') ? 'contact' : 'content';
       event('contact_click', {placement});
+      if (url.protocol === 'mailto:') event('email_click', {placement});
     }
     const appPath = siteBase && url.pathname.startsWith(`${siteBase}/`) ? url.pathname.slice(siteBase.length) : url.pathname;
     if (url.origin === location.origin && currentPage === '/' && pagePath(appPath) === '/pricing/') {
@@ -191,6 +195,7 @@ function setupNavigation() {
     if (nav.classList.contains('open') && !nav.contains(event.target) && !toggle.contains(event.target)) close();
   });
   window.matchMedia('(min-width:701px)').addEventListener('change', close);
+  window.matchMedia('(min-width:1181px)').addEventListener('change', close);
 }
 
 function setupNavigationScrolling() {
@@ -372,3 +377,4 @@ setupNavigation();
 setupNavigationScrolling();
 setupGallery();
 if (!document.documentElement.dataset.languageRedirect) setupAnalytics();
+
