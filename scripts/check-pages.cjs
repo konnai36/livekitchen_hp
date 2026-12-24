@@ -34,6 +34,7 @@ for (const prefix of ['', 'b/']) {
    if(!section) {
     assert.ok(html.includes('class="hero-proof"'));
     assert.ok(html.includes('id="booking-flow"'));
+    assert.equal((html.match(/class="text-link service-enquiry"/g)||[]).length,2);
     assert.ok(html.includes('gallery-04.webp'));
     for(let i=1;i<=4;i++) assert.ok(html.includes('catering-latest-0'+i+'-thumb.webp'));
    }

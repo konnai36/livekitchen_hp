@@ -526,3 +526,14 @@ html[lang^="en"] .hero h1 { font-size: clamp(2.45rem, 4.4vw, 4.25rem); line-heig
   .page-hero { padding-top: 2rem; padding-bottom: 2.5rem; }
   .page-hero h1 { font-size: clamp(1.9rem, 7vw, 2.65rem); }
 }
+
+/* Make the two distinct service types tangible using actual event photos. */
+.service-showcase { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.8vw, 2.5rem); margin-bottom: clamp(2.5rem, 4vw, 4rem); }
+.service-card { min-width: 0; border: 1px solid var(--color-line-strong); background: var(--color-bg-deep); }
+.service-card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+.service-card > div { padding: clamp(1.2rem, 2.5vw, 2rem); }
+.service-card h3 { font: 400 clamp(1.4rem, 2.4vw, 2rem)/1.4 var(--font-serif); }
+.service-card p { margin-top: .8rem; color: var(--color-muted); font-size: 14px; line-height: 1.75; }
+.service-card .text-link { margin-top: 1rem; min-height: 44px; gap: .75rem; color: var(--color-accent); }
+.service-card .text-link span { flex-shrink: 0; }
+@media (max-width: 700px) { .service-showcase { grid-template-columns: 1fr; gap: 1rem; } }
